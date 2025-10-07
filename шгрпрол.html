@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🌶️  Spicy MegaStore</title>
+  <meta name="description" content="Самый большой сайт о специях: каталог, поиск, корзина, отзывы, рейтинги, карты, соцсети, мультиязык и многое другое." />
+  <meta name="author" content="" />
+  <style>
+    /* =======================
+       THEME / VARIABLES
+       ======================= */
+    :root{
+      --bg:#0f1720;
+      --card:#0b1220;
+      --accent:#ff8a00;
+      --accent-2:#ffd166;
+      --muted:#98a0ab;
+      --glass: rgba(255,255,255,0.04);
+      --success:#25d366;
+      --danger:#ff6b6b;
+      --glass-2: rgba(255,255,255,0.03);
+      --radius:14px;
+      --max-width:1200px;
+    }
+
+    /* =======================
+       RESET
+       ======================= */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 10% 10%, #081018 0%, var(--bg) 30%), linear-gradient(180deg,#06101822, transparent);
+      color:#e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      padding-bottom:80px;
+    }
+    a{color:inherit}
+    img{display:block; max-width:100%}
+
+    /* =======================
+       LAYOUT
+       ======================= */
+    .wrap{max-width:var(--max-width); margin:30px auto; padding:0 18px;}
+    header.site-header{
+      position:sticky; top:0;
+      backdrop-filter: blur(6px);
+      background: linear-gradient(180deg, rgba(3,7,12,0.55), rgba(3,7,12,0.35));
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      z-index:999;
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; padding:14px 18px;
+      max-width:var(--max-width); margin:0 auto;
+    }
+    .brand{display:flex; align-items:center; gap:12px; font-weight:700; font-size:1.15rem; color:var(--accent-2)}
+    .brand .logo-spark{font-size:1.6rem}
+    .nav-right{display:flex; gap:12px; align-items:center}
+
+    /* search */
+    .search{
+      display:flex; gap:10px; align-items:center;
+      background:var(--glass); padding:6px; border-radius:999px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.6);
+      min-width:260px;
+    }
+    .search input{
+      background:transparent; border:0; outline:0; color:inherit; padding:8px 10px; width:260px;
+      font-size:14px;
+    }
+    .icon-btn{background:transparent; border:0; color:var(--accent-2); cursor:pointer; padding:6px; border-radius:8px}
+    .icon-btn:hover{transform:translateY(-2px)}
+
+    /* top controls */
+    .controls{display:flex; gap:8px; align-items:center}
+
+    /* MAIN HERO */
+    .hero{
+      margin-top:30px;
+      background: linear-gradient(135deg, rgba(255,138,0,0.06), rgba(255,209,102,0.02));
+      border-radius:18px; padding:28px;
+      display:flex; gap:18px; align-items:center;
+    }
+    .hero-left{flex:1}
+    .hero-title{font-size:2.1rem; margin-bottom:8px; color:var(--accent-2)}
+    .hero-sub{color:var(--muted); margin-bottom:14px}
+    .hero-cta{display:flex; gap:10px; align-items:center}
+    .btn-primary{
+      background:linear-gradient(90deg,var(--accent),#ff6a00); border:0; padding:12px 18px; border-radius:10px; color:black; font-weight:700; cursor:pointer;
+      box-shadow:0 10px 30px rgba(255,138,0,0.14);
+    }
+    .btn-ghost{background:transparent; color:var(--accent-2); border:1px solid rgba(255,255,255,0.04); padding:11px 14px; border-radius:10px}
+    .hero-right{width:320px; display:flex; justify-content:center}
+    .hero-card{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); padding:12px; border-radius:12px; width:100%; text-align:center}
+
+    /* GRID / CATALOG */
+    .catalog{margin-top:26px}
+    .filters{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px}
+    .chip{background:var(--glass-2); padding:8px 12px; border-radius:999px; cursor:pointer; font-size:13px;}
+    .chip.active{background:linear-gradient(90deg,var(--accent),#ff6a00); color:black; font-weight:700}
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(240px,1fr));
+      gap:18px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px; overflow:hidden; box-shadow: 0 6px 24px rgba(2,6,12,0.6);
+      transition: transform .28s cubic-bezier(.2,.9,.2,1), box-shadow .28s;
+      display:flex; flex-direction:column;
+    }
+    .card:hover{ transform: translateY(-8px); box-shadow: 0 18px 50px rgba(2,6,12,0.6) }
+    .card-media{height:160px; overflow:hidden; background:#111;}
+    .card-media img{width:100%; height:100%; object-fit:cover; display:block}
+    .card-body{padding:12px 14px; flex:1; display:flex; flex-direction:column}
+    .card-title{font-size:1.05rem; color:var(--accent-2); margin-bottom:6px}
+    .card-desc{color:var(--muted); font-size:13px; flex:1}
+    .card-bottom{display:flex; align-items:center; justify-content:space-between; margin-top:12px}
+    .price{font-weight:800; color:var(--accent-2)}
+    .add{background:linear-gradient(90deg,var(--accent), #ff6a00); color:black; border:0; padding:8px 12px; border-radius:10px; cursor:pointer}
+
+    /* RATING & REVIEWS */
+    .rating{display:flex; gap:4px}
+    .star{cursor:pointer; font-size:18px; color:rgba(255,255,255,0.2)}
+    .star.active{color:gold}
+
+    /* SIDEBAR / CART */
+    .sidebar{
+      position:fixed; right:18px; top:90px; width:340px; max-height:70vh; overflow:auto;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:12px; border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,0.6);
+      backdrop-filter: blur(6px);
+    }
+    .cart-item{display:flex; gap:8px; align-items:center; padding:8px 6px; border-bottom:1px dashed rgba(255,255,255,0.03)}
+    .cart-thumb{width:56px; height:56px; border-radius:8px; overflow:hidden}
+    .cart-thumb img{width:100%; height:100%; object-fit:cover}
+    .cart-info{flex:1}
+    .cart-meta{display:flex; gap:8px; align-items:center}
+    .small{font-size:13px; color:var(--muted)}
+
+    /* BOTTOM BAR (mobile) */
+    .bottom-bar{
+      position:fixed; left:0; right:0; bottom:0; display:flex; gap:6px; justify-content:space-between; align-items:center;
+      background:linear-gradient(90deg, rgba(0,0,0,0.3), rgba(0,0,0,0.2)); padding:8px 12px; backdrop-filter: blur(6px);
+    }
+    .fab{background:var(--accent); width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:black; font-weight:800; cursor:pointer}
+
+    /* MODALS, TOASTS */
+    .modal{position:fixed; left:0; top:0; right:0; bottom:0; display:none; align-items:center; justify-content:center; background:rgba(3,6,9,0.6); z-index:9999}
+    .modal.open{display:flex}
+    .modal-card{background: #07111a; padding:18px; border-radius:12px; width:90%; max-width:720px}
+
+    /* FOOTER */
+    footer{margin-top:40px; padding:30px 18px; color:var(--muted); text-align:center}
+
+    /* RESPONSIVE */
+    @media (max-width:920px){ .sidebar{display:none} }
+    @media (max-width:560px){
+      .nav{padding:10px}
+      .search input{width:120px}
+      .hero{flex-direction:column}
+      .hero-right{width:100%}
+      .wrap{padding:10px}
+      .bottom-bar{display:flex}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= Header / Nav ================= -->
+  <header class="site-header" role="banner">
+    <div class="nav">
+      <div class="brand">
+        <div class="logo-spark">🌶️</div>
+        <div>
+          <div style="font-weight:800">Spicy MegaStore</div>
+          <div style="font-size:12px;color:var(--muted)">Ароматы. Вкус. Традиции.</div>
+        </div>
+      </div>
+
+      <div class="nav-right" aria-hidden="false">
+        <div class="search" role="search" title="Поиск по сайту">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="opacity:.9"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.6"/></svg>
+          <input id="globalSearch" type="search" placeholder="Поиск по специям..." aria-label="Поиск по сайту" />
+          <button class="icon-btn" id="langBtn" title="Переключить язык">RU</button>
+        </div>
+
+        <div class="controls">
+          <button class="icon-btn" id="favBtn" title="Избранное">♡</button>
+          <button class="icon-btn" id="openCartBtn" title="Открыть корзину">🛒<span id="navCartCount" style="margin-left:6px;color:var(--accent-2);font-weight:700">0</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" role="main">
+    <!-- ================= Hero ================= -->
+    <section class="hero" aria-label="Главный баннер">
+      <div class="hero-left">
+        <div class="hero-title">Добро пожаловать в самый большой магазин специй</div>
+        <div class="hero-sub">Ты нашёл место, где любая приправа — это маленькая история. Ищи, пробуй, добавляй в корзину и делись отзывами.</div>
+        <div class="hero-cta">
+          <button class="btn-primary" id="shopNow">Перейти в каталог</button>
+          <button class="btn-ghost" id="openReviews">Отзывы</button>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px; align-items:center">
+          <div class="small">Контакты:</div>
+          <a href="https://wa.me/996703877080" target="_blank" style="margin-left:8px;"><img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" width="24" alt="whatsapp" /></a>
+          <a href="https://www.instagram.com/" target="_blank" style="margin-left:6px;"><img src="https://cdn-icons-png.flaticon.com/512/174/174855.png" width="24" alt="insta" /></a>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="hero-card" role="region" aria-label="Популярная специя">
+          <div style="font-size:13px; color:var(--muted); margin-bottom:6px">Популярная смесь месяца</div>
+          <img src="https://magnumopt.kz/upload/resize_cache/iblock/af7/450_450_140cd750bba9870f18aada2478b24840a/af7f03816ad0563fd10fec0f1e04d5a7.png" style="width:100%; height:150px; object-fit:cover; border-radius:8px; margin-bottom:10px" alt="Популярная специя"/>
+          <div style="display:flex; align-items:center; justify-content:space-between">
+            <div>
+              <div style="font-weight:800">Куркума Натуральная</div>
+              <div class="small">Аромат уюта и цвета</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:900; color:var(--accent-2)">120 сом</div>
+              <button class="add" onclick="addToCartByData({id:'kurkuma',name:'Куркума',price:120,thumb:'//upload.wikimedia.org/wikipedia/commons/9/9a/Turmeric-raw.jpg'})">В корзину</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Filters / Catalog ================= -->
+    <section class="catalog" id="catalog">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+          <div class="chip active" data-cat="all" onclick="setFilter('all')">Все</div>
+          <div class="chip" data-cat="plov" onclick="setFilter('plov')">Для плова</div>
+          <div class="chip" data-cat="meat" onclick="setFilter('meat')">Для мяса</div>
+          <div class="chip" data-cat="fish" onclick="setFilter('fish')">Для рыбы</div>
+          <div class="chip" data-cat="pasta" onclick="setFilter('pasta')">Для макарон</div>
+          <div class="chip" data-cat="baking" onclick="setFilter('baking')">Для выпечки</div>
+          <div class="chip" data-cat="sous" onclick="setFilter('sous')">Соусы</div>
+        </div>
+
+        <div style="display:flex; gap:8px; align-items:center">
+          <select id="sortBy" onchange="renderGrid()">
+            <option value="popular">По популярности</option>
+            <option value="price-asc">Цена ↑</option>
+            <option value="price-desc">Цена ↓</option>
+            <option value="alpha">A → Я</option>
+          </select>
+          <button class="btn-ghost" onclick="exportCatalog()">Экспорт</button>
+        </div>
+      </div>
+
+      <div id="grid" class="grid" aria-live="polite">
+        <!-- Cards будут отрисованы скриптом -->
+      </div>
+    </section>
+
+    <!-- ================= Reviews / Comments ================= -->
+    <section id="reviewsSection" style="margin-top:28px">
+      <h2>Отзывы пользователей</h2>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-start">
+        <div style="flex:1; min-width:280px">
+          <form id="reviewForm">
+            <input id="reviewName" placeholder="Ваше имя" style="width:100%; padding:10px; border-radius:8px; margin-bottom:8px; border:0; background:var(--glass)" required />
+            <textarea id="reviewText" placeholder="Ваш отзыв..." style="width:100%; padding:10px; border-radius:8px; min-height:100px; border:0; background:var(--glass)" required></textarea>
+            <div style="display:flex; gap:8px; margin-top:8px">
+              <button class="btn-primary" type="submit">Оставить отзыв</button>
+              <button type="button" class="btn-ghost" onclick="loadExampleReviews()">Загрузить примеры</button>
+            </div>
+          </form>
+        </div>
+
+        <div style="flex:2; min-width:280px">
+          <div id="reviewsList" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow:auto; padding:8px; background:var(--glass-2); border-radius:8px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Map + Contacts ================= -->
+    <section id="contacts" style="margin-top:28px; display:flex; gap:16px; flex-wrap:wrap">
+      <div style="flex:1; min-width:280px; background:var(--glass); padding:12px; border-radius:10px">
+        <h3>Контакты</h3>
+        <p class="small">Телефон: +996 703 877 080</p>
+        <p class="small">Email: info@spicystore.kg</p>
+        <p class="small">Адрес: г. Бишкек, ул. Специи, 10</p>
+        <div style="margin-top:10px">
+          <a href="https://wa.me/996703877080" target="_blank" class="chip">Написать в WhatsApp</a>
+        </div>
+      </div>
+
+      <div style="flex:2; min-width:320px; background:var(--glass); padding:6px; border-radius:10px; overflow:hidden">
+        <!-- Use user's own iframe from Google Maps if they want: placeholder below -->
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2924.8322536479817!2d74.6110176151333!3d42.874621779155566!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x389ec824d4a77a4b%3A0x72a79f2e7fdd5482!2z0JrQvtC70YzRiNC60LjQuSDQmtGA0LDQsdCw!5e0!3m2!1sru!2skg!4v1693565782855!5m2!1sru!2skg" width="100%" height="240" style="border:0" allowfullscreen="" loading="lazy"></iframe>
+      </div>
+    </section>
+
+    <!-- ================= Footer / Sitemap ================= -->
+    <footer style="margin-top:28px; color:var(--muted)">
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap">
+        <a href="#catalog" class="small">Каталог</a>
+        <a href="#reviewsSection" class="small">Отзывы</a>
+        <a href="#contacts" class="small">Контакты</a>
+        <a href="#" class="small">Политика</a>
+      </div>
+      <div style="margin-top:12px" class="small">© 2025 Spicy MegaStore</div>
+    </footer>
+  </main>
+
+  <!-- ================= Sidebar Cart (Desktop) ================= -->
+  <aside class="sidebar" id="cartSidebar" aria-label="Корзина">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px">
+      <div style="font-weight:800">🛒 Ваша корзина</div>
+      <button class="btn-ghost" onclick="clearCart()" title="Очистить">Очистить</button>
+    </div>
+    <div id="cartItemsWrap" style="display:flex; flex-direction:column; gap:8px; max-height:56vh; overflow:auto; padding-right:6px"></div>
+    <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between">
+      <div class="small">Итого:</div>
+      <div style="font-weight:900" id="cartTotal">0 сом</div>
+    </div>
+    <div style="margin-top:10px; display:flex; gap:8px">
+      <button class="btn-primary" onclick="checkout()">Оформить</button>
+    </div>
+  </aside>
+
+  <!-- ================= Toast / Modal ================= -->
+  <div id="modal" class="modal" role="dialog" aria-hidden="true">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <div id="toast" style="position:fixed; left:50%; transform:translateX(-50%); bottom:30px; background:#0d2a20; color:var(--accent-2); padding:10px 16px; border-radius:10px; display:none; z-index:9999"></div>
+
+  <!-- bottom bar for mobile -->
+  <div class="bottom-bar" role="navigation" aria-label="Нижняя панель">
+    <div style="display:flex; gap:8px; align-items:center">
+      <div class="fab" onclick="scrollToTop()" title="Наверх">↑</div>
+      <div style="color:var(--muted); font-size:14px">Spicy MegaStore</div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center">
+      <button class="chip" onclick="openCart()">Корзина</button>
+      <a href="https://instagram.com" target="_blank" class="chip">Instagram</a>
+    </div>
+  </div>
+
+<script>
+/* ===============================
+   Sample catalog data (could be loaded from JSON)
+   =============================== */
+const CATALOG = [
+  {id:'1', name:'Зира', price:90, cat:['plov'], desc:'Ароматная приправа для плова.', thumb:'data:image/webp;base64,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', popular:80},
+  {id:'2', name:'Красный перец', price:95, cat:['pasta'], desc:'Острый молотый перец.', thumb:'https://m.dom-eda.com/uploads/images/catalog/item/1cccff031b/ce351177b3_500.jpg', popular:85},
+  {id:'3', name:'Чёрный перец молотый', price:55, cat:['meat','pasta','plov'], desc:'Идеально к мясо и соусам.', thumb:'https://tamarbakfar.co.il/wp-content/uploads/2020/10/%D7%A4%D7%9C%D7%A4%D7%9C-%D7%A9%D7%97%D7%95%D7%A8-1.jpg', popular:2},
+  {id:'4', name:'Укроп сушёный', price:60, cat:['fish','meat','baking','plov','pasta'], desc:'Идеально к рыбе и соусам.', thumb:'https://m.dom-eda.com/uploads/images/catalog/item/5ebeec3943/ff99673e21_1000.jpg', popular:40},
+  {id:'5', name:'Чеснок гранулированный', price:70, cat:['baking','pasta'], desc:'Удобная приправа для блюд.', thumb:'https://static.insales-cdn.com/images/products/1/77/180994125/%D1%87%D0%B5%D1%81%D0%BD%D0%BE%D0%BA_%D0%B3%D1%80%D0%B0%D0%BD%D1%83%D0%BB%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D1%8B%D0%B9.jpg', popular:60},
+  {id:'6', name:'сушення петрушка', price:70, cat:['plov','pasta','meat','baking'], desc:'вариант популярной приправы, которую получают путем высушивания молодой зелени петрушки', thumb:'https://www.freshfruitturkey.com/wp-content/uploads/2022/02/%D0%A1%D1%83%D1%88%D0%B5%D0%BD%D0%B0%D1%8F-%D0%9F%D0%B5%D1%82%D1%80%D1%83%D1%88%D0%BA%D0%B0-%D0%9E%D0%BF%D1%82%D0%BE%D0%BC.jpg', popular:60},
+  {id:'7', name:'Кайенский перец', price:70, cat:['baking','meat','fish'], desc:'Травяная поддержка; Поддерживает здоровье пищеварительной системы; Поддерживает здоровье кровеносных сосудов; Не содержит ГМО;', thumb:'https://edaplus.info/food_pictures/cayenne-pepper.jpg', popular:60},
+  {id:'8', name:'Ванильный сахар', price:70, cat:['baking'], desc:'Придает блюду особый вкус и аромат. Приятного аппетита! ', thumb:'https://сладкийшелк.рф/wa-data/public/shop/products/23/03/323/images/229/229.970.jpg', popular:60},
+  {id:'9', name:'Корица молотая', price:70, cat:['baking','plov'], desc:'Корица богата минеральными веществами, такими, как калий, кальций, железо, магний, фосфор и цинк. Содержит витамины группы B, витамин С, А, PP.', thumb:'https://crumble-shop.ru/upload/iblock/976/yheox6uboeetjctklryblhk9eitsva6f.jpg', popular:60},
+  {id:'10', name:'Сушёный лук-порей', price:70, cat:['meat','fish','baking'], desc:'лук порей (луковицы и нижняя часть зелени), сублимированный (сушеный).', thumb:'https://newyog.ru/upload/iblock/a71/a7135a23286592af1395989b4954cb62.jpg', popular:60},
+  {id:'11', name:'Порошок васаби', price:70, cat:['meat','fish','baking'], desc:'Вещества, входящие в состав васаби, обладают ярко выраженным антиоксидантным действием.', thumb:'https://www.abri-kos.ru/upload/iblock/375/375afc021658d27875211ca9b7a933b9.jpg', popular:60},
+  {id:'12', name:'Лимонная кислота', price:70, cat:['meat','fish','baking'], desc:'Содержится в большом количестве в лимонах, из чего и была получена впервые. По внешнему виду легко узнать - это бесцветные кристаллики, не имеющие запаха.', thumb:'https://cht.kg/wp-content/uploads/2016/03/%D0%9B%D0%B8%D0%BC%D0%BE%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BA%D0%B8%D1%81%D0%BB%D0%BE%D1%82%D0%B0.jpg', popular:60},
+  {id:'13', name:'Лавровый лист', price:70, cat:['meat','fish','baking','plov'], desc:'Она представляет собой высушенную кору цейлонского коричника, дерева семейства лавровых.', thumb:'https://azertag.az/files/2018/1/1200x630/15185318263867633481_1200x630.jpg', popular:60},
+  {id:'14', name:'Розмарин', price:70, cat:['meat','fish','baking'], desc:'У этой изысканной пряности есть применение и в народной медицине: его используют для улучшения пищеварения', thumb:'https://kaufland.media.schwarz/is/image/schwarz/vegetables-herbs-spices-rosemary-detail-1?JGstbGVnYWN5LW9uc2l0ZS00JA==', popular:60},
+  {id:'15', name:'Молотый базилик', price:70, cat:['meat','fish','baking'], desc:'Используется в супах, омлетах, салатах, овощных и мясных блюдах, для приготовления соусов, подливок, заправок, приправ, для бутербродных масел .', thumb:'https://fcdelivery.ru/upload/iblock/8e8/8e827a6161da4474091a4615348b0d2d.jpg', popular:60},
+  {id:'16', name:'Молотый фенхель', price:70, cat:['meat','fish','baking'], desc:'Фенхель возбуждает аппетит и улучшает пищеварение, оказывает антимикробное и дезинфицирующее действие', thumb:'https://images.prom.ua/5416539766_w300_h300_fenhel-molotyj-1.jpg', popular:60},
+  {id:'17', name:'Кервель сушёный', price:70, cat:['meat','fish','baking'], desc:'Сушеный кервель, как и свежий, богат омега-9 жирными кислотами, а также другими полезными веществами.', thumb:'https://tutknow.ru/uploads/posts/2017-10/1508073676_pryanost-kervel-sushenyy.jpg', popular:60},
+  {id:'18', name:'Белый перец молотый', price:70, cat:['meat','fish','baking'], desc:'Перец По-вкусу белый молотый 35г Арт.: Ц0122247. Товар дняУспей купить. Для увеличения картинки нажмите на изображение.', thumb:'https://media.istockphoto.com/id/1371163048/ru/%D1%84%D0%BE%D1%82%D0%BE/%D0%B1%D0%B5%D0%BB%D1%8B%D0%B9-%D0%BC%D0%BE%D0%BB%D0%BE%D1%82%D1%8B%D0%B9-%D0%BF%D0%B5%D1%80%D0%B5%D1%86-%D0%B8-%D1%86%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F-%D0%BF%D0%B5%D1%80%D0%B5%D1%87%D0%BD%D0%B0%D1%8F-%D0%B3%D0%BE%D1%80%D0%BE%D1%88%D0%B8%D0%BD%D0%B0-%D1%81%D0%BF%D0%B5%D1%86%D0%B8%D0%B8-%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D1%8F%D1%8E%D1%82-%D0%BD%D0%B0-%D0%B1%D0%B5%D0%BB%D0%BE%D0%BC-%D1%84%D0%BE%D0%BD%D0%B5.jpg?s=612x612&w=0&k=20&c=c3kwOrIuAnekZ6vLLByVXXu_1Cl4LiTj47kLWkGS2LY=', popular:60},
+  {id:'19', name:'Сухой чеснок', price:70, cat:['meat','fish','baking','plov'], desc:'Сушеный чеснок применяется в приготовлении супов, холодцов и студней, колбас, грибных и овощных солений взамен свежего при жарении и варке мяса и птицы.', thumb:'https://gryadushka.ru/wp-content/uploads/2021/01/img_2324.jpeg', popular:60},
+  {id:'20', name:'Смесь специй для шашлыка', price:70, cat:['meat','fish','baking'], desc:'Описание Состав: семена укропа, паприка, мускатный орех, кориандр, черный перец, чеснок, чили, соль йодированная.', thumb:'https://aif-s3.aif.ru/images/006/012/cd2de72bb16a22fe14819537b0228304.jpg', popular:60},
+  {id:'21', name:'Лавровый лист молотый', price:70, cat:['meat','fish','baking','pasta'], desc:'Также лавровый лист имеет противовоспалительные и антибактериальные свойства, что делает его полезным для укрепления иммунной системы.', thumb:'https://kolbasnoedelo.ru/upload/iblock/190/1904bfc6e2cc8c06894a5bf1b9f21ebe.jpeg', popular:60},
+  {id:'22', name:'Молотый душистый перец', price:70, cat:['meat','fish','baking'], desc:'Омега специи индийский перец черный 100 г. 69 отзывов. Код товара ... В молотом виде черный перец используют для заправки различных блюд, фаршей, начинок.', thumb:'https://percov.ru/upload/iblock/ea5/g9pto9kvypksk68chy29b4vu8t70rsgo.jpg', popular:60},
+  {id:'23', name:'Сухой розмарин', price:70, cat:['meat','fish','baking','pasta'], desc:'Состав: черный перец, чеснок, паприка, чили, мускатный орех, кориандр, фенгурек, лавровый лист, имбирь, соль йодированная.', thumb:'https://www.kupaty.com/upload/iblock/cbe/rozmarin.jpg', popular:60},
+  {id:'24', name:'Молотая горчица', price:70, cat:['meat','fish','baking'], desc:'Наша молотая горчица — это чистые органические молотые семена желтой горчицы (Sinapis alba) и ничего больше.', thumb:'https://images.prom.ua/2127112122_w600_h600_2127112122.jpg', popular:60},
+  {id:'25', name:'Базилик сушёный', price:70, cat:['meat','fish','baking','plov'], desc:'Из жирорастворимых витаминов в сухом базилике присутствуют A, бета-каротин, альфа-каротин, E и K. Из водорастворимых — витамины C, B1, B2, B3 ', thumb:'https://pro-syr.ru/image/cache/catalog/tovary/specii/bazilik-850x850.jpg', popular:60},
+  {id:'26', name:'Сельдерей молотый', price:70, cat:['meat','fish','baking'], desc:'Калорийность сельдерея составляет всего 13 ккал на 100 г. Растение отлично подходит для похудения, однако не каждому может понравится вкус зелёного овоща.', thumb:'https://ecostoria.ru/images/caf7ed96060842b880ededb1a2efd272.736x736.jpeg', popular:60},
+  {id:'27', name:'Тмин семена', price:70, cat:['meat','fish','baking'], desc:'Минералы: железо, магний, калий, кальций, фосфор, селен, марганец, цинк, медь. Омега-3 и омега-6 жирные кислоты.', thumb:'https://images.prom.ua/4812511151_tmin-kmin-1.jpg', popular:60},
+  {id:'28', name:'Орегано сушёный', price:70, cat:['meat','fish','baking','pasta'], desc:'Основа итальянской кулинарии. Отлично дополняет вкус морепродуктов, пиццы, пасты, легких салатов, сыров, супов и соусов. Также раскрывает вкус каперсов, оливок, томатов и грибов.', thumb:'https://cdn1.ozone.ru/s3/multimedia-a/6024135634.jpg', popular:60},
+  {id:'29', name:'Острый красный перец', price:70, cat:['meat','fish','baking'], desc:'Вкус красного перца - жгучий, аромат - пряно-острый. Если стручки высушены и смолоты вместе с семенами, такая пряность отличается особой жгучестью', thumb:'https://aidigo.ru/upload/resize_cache/webp/upload/medialibrary/73d/73d92124b90347ff20bb4ccbad77d86d.webp', popular:60},
+  {id:'30', name:'Паприка копчёная', price:70, cat:['meat','fish','baking','pasta'], desc:'Приправа имеет пряный сладковатый вкус, приятный перечный аромат и слегка острое послевкусие.', thumb:'https://grill-profi.ru/upload/image/grill/paprik_smoke.jpg', popular:60},
+  {id:'31', name:'Кориандр молотый', price:70, cat:['meat','fish','baking','pasta','plov'], desc:'Кориандр применяется для ароматизации хлебобулочных изделий, при приготовлении колбас, рыбных консервах, сыров, соусов, квашении капусты, мариновании грибов.', thumb:'https://oreh-dom.ru/image/cache/catalog/demo/tovary/specii/koriandr_molotyj-700x700.jpg', popular:60},
+  {id:'32', name:'Кмин семена', price:70, cat:['meat','fish','baking'], desc:'Римский кумин - это растение, семена которого отличаются ароматным вкусом и насыщенным запахом.', thumb:'data:image/jpeg;base64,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', popular:60},
+
+  {id:'33', name:'Лук сушёный', price:70, cat:['pasta','plov'], desc:'Сушеный лук. · Сушеный репчатый лук хлопьями. Это самая крупная нарезка, получается когда кольца толщиной 3-4 мм высыхают. · Сушеный репчатый лук дробленый.', thumb:'https://grill-profi.ru/img/articles/a86.png', popular:60},
+  {id:'34', name:'Перец чёрный молотый', price:70, cat:['pasta'], desc:'Черный молотый перец универсальная приправа с пряным вкусом', thumb:'https://st30.stpulscen.ru/images/product/454/209/589_original.jpg', popular:60},
+  {id:'35', name:'Перец красный молотый', price:70, cat:['pasta'], desc:'Популярная приправа, изготовленная из высушенного и измельченного горького стручкового красного перца, относящегося к семейству пасленовы', thumb:'https://st24.stpulscen.ru/images/product/570/556/717_original.jpg', popular:60},
+  {id:'36', name:'Тимьян сушёный', price:70, cat:['pasta','plov'], desc:'Улучшает пищеварение. Сушеный тимьян добавляют в супы, фарш, соусы и маринады.', thumb:'https://shaphran.com/uploads/product/000/82/thumbs/70_timyan_2020-05-26_06-06-31.png', popular:60},
+  {id:'37', name:'Майоран сушёный', price:70, cat:['pasta'], desc:'Значение и применение. править. Специя — сушёный майоран. На Ближнем Востоке он используется в качестве приправы, при этом смешивается с солью и кунжутом', thumb:'https://zkrasa.ru/images/shop_items/31.jpg.webp', popular:60},
+  {id:'38', name:'Смесь итальянских трав', price:70, cat:['pasta'], desc:'Смесь итальянских трав - это популярная приправа, состоящая из высушенных трав, которые широко используются в итальянской кухне.', thumb:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT-R7hHLClQGGyyNH5jtSd6lSVrFslHUwR5_g&s', popular:60},
+  {id:'39', name:'Паприка сладкая', price:70, cat:['pasta','plov'], desc:'Паприка сладкая - это молотая пряность, полученная из высушенных и измельченных сладких перцев', thumb:'https://static.insales-cdn.com/images/products/1/519/180994567/%D0%BF%D0%B0%D0%BF%D1%80%D0%B8%D0%BA%D0%B0_%D0%BA%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_%D0%BC%D0%BE%D0%BB%D0%BE%D1%82%D0%B0%D1%8F.jpg', popular:60},
+  {id:'40', name:' Соль с травами', price:70, cat:['pasta','plov'], desc:'Для приготовления ароматной соли соберите все травы, очистите зубчик чеснока, промойте все под проточной водой и тщательно высушите.', thumb:'https://sun9-38.userapi.com/Gq6ei7H0GU_2bOKLK7fmes2O30InrOeXullI_g/yUG6hi-6mfQ.jpg', popular:60},
+  {id:'41', name:'Чили хлопья', price:70, cat:['pasta'], desc:'Хлопья перца чили используют для придания остроты супам, соусам, жареному и запеченному мясу, рагу, пицце, блюдам из макаронных изделий, выпечке и т. д.', thumb:'https://pankolbaskin.com.ua/image/cache/catalog/img_products/perec6-700x700.jpg', popular:60},
+  {id:'42', name:'Лимонная цедра сушёная', price:70, cat:['pasta','plov'], desc:'Молотая сушенная цедра добавит восхитительный лимонный аромат к салатным заправкам, печенью, пудингам, овощам и т. д.', thumb:'https://avatars.mds.yandex.net/get-mpic/11417897/2a0000018e0ebcd8695603fe65f87da1e561/orig', popular:60},
+  {id:'43', name:'Шалфей сушёный', price:70, cat:['pasta'], desc:'Шалфей сушеный измельченный из горных районов солнечного острова Крит.', thumb:'data:image/jpeg;base64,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', popular:60},
+  {id:'44', name:'Эстрагон сушёный', price:70, cat:['pasta'], desc:' пряная трава, сохраняющая свои полезные свойства и насыщенный аромат в сушеном виде.', thumb:'https://e1.edimdoma.ru/data/ingredients/0000/5040/5040-ed4_wide.jpg?1504868757', popular:60},
+  {id:'45', name:'Семена фенхеля молотые', price:70, cat:['pasta'], desc:'Они усиливают аппетит, стимулируют пищеварение, помогают при метеоризме, при болях в животе, при запорах.', thumb:'https://www.diet-health.info/images/recipes/main_view/fenchelsamen-fennel-by-pinkomelet-fotolia-171185102.jpg', popular:60},
+  {id:'46', name:'Перец белый молотый', price:70, cat:['pasta'], desc:'Бе́лый пе́рец — зрелые плоды чёрного перца, лишённые околоплодников. Имеет коричневато-белый цвет. Используется в кулинарии как пряность.', thumb:'https://vegagrad.ru/wp-content/uploads/2019/08/162201476-e1635157334398.jpg', popular:60},
+  {id:'47', name:'Смесь томатных специй', price:70, cat:['pasta'], desc:'Как самодостаточную полноценную пряность в приготовлении блюд используют томатный порошок, приготовляемый из сушеных молотых помидоров. ', thumb:'https://tamarbakfar.co.il/wp-content/uploads/2022/01/20220119_113955.jpg', popular:60},
+  {id:'48', name:'Базилик лимонный сушёный', price:70, cat:['pasta'], desc:'Базилик Лимонный аромат считается среднепоздним высокоурожайным пряно-ароматическим растением.', thumb:'https://basket-12.wbbasket.ru/vol1860/part186093/186093689/images/c516x688/1.webp', popular:60},
+  {id:'49', name:'Смесь для пиушццы', price:70, cat:['pasta'], desc:'Хоть каждый день готовь! Состав: мука пшеничная хлебопекарная высшего сорта, сахар белый, яичный порошок, пищевая морская соль.', thumb:'https://priprava-uz.by/image/cache/catalog/smesi-pripravy/priprava%20dlya%20pitstsy-800x800.jpg', popular:60},
+  {id:'50', name:'Порошок из сёных грибов', price:70, cat:['pasta'], desc:'Порошок из сушёных грибов – это натуральная приправа, придающая блюдам грибной вкус и аромат.', thumb:'https://image.made-in-china.com/202f0j00BgpUmrnShDzu/Dried-Mushroom-Powder-Boletus-Edulis-Porcini-Powder.webp', popular:60},
+  {id:'51', name:'Перец зелёный молотый', price:70, cat:['pasta'], desc:'Содержит рекордное количество витамина С, витамины А и группы В, а также железо, калий, магний.', thumb:'data:image/jpeg;base64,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', popular:60},
+  {id:'52', name:'Чесночная соль', price:70, cat:['pasta'], desc:'Чесночная соль - это только чеснок через мясорубку и соль без добавок! Остальное по желанию имеет место быть', thumb:'https://img.povar.ru/mobile/b3/cc/56/dd/adigeiskaya_chesnochnaya_sol-174407.JPG', popular:60},
+  {id:'53', name:'Сушёный шпинат', price:70, cat:['pasta'], desc:'Молодые листья (в период до цветения растений) тщательно вымыть и подвесить для просушки, после измельчить и разложить на чистой бумаге.', thumb:'https://www.freshfruitturkey.com/wp-content/uploads/2022/02/%D0%A1%D1%83%D1%88%D0%B5%D0%BD%D1%8B%D0%B9-%D0%A8%D0%BF%D0%B8%D0%BD%D0%B0%D1%82-%D0%9E%D0%BF%D1%82%D0%BE%D0%BC.jpg', popular:60},
+  {id:'54', name:'Порошок лука-порея', price:70, cat:['pasta'], desc:'Прекрасно подходит для запеканок, супов, соусов, мясных рулетов, овощных блюд, пасты, нанесения на хлеб и для добавления в начинку. ', thumb:'https://images.prom.ua/4165632745_w600_h600_4165632745.jpg', popular:60},
+  {id:'55', name:'Смесь трав с оливковым маслом (сухая)', price:70, cat:['pasta'], desc:'Сухая смесь трав с оливковым маслом, часто называемая настоянным на травах оливковым маслом, представляет собой кулинарную приправу, приготовленную путем настаивания оливкового масла на различных сушеных травах.', thumb:'https://images.gastronom.ru/IQFXRlhcg-Lk5C0zPdhiSfeWwZLOGOz0qQdebE71vjY/pr:article-cover-image/g:ce/rs:auto:0:0:0/L2Ntcy9hbGwtaW1hZ2VzLzAyODFhZmVlLWY4NmQtNGU5Yy1hYWM2LWExMmIzYmRmOGI4OS5qcGc.webp', popular:60},
+  {id:'56', name:'Порошок сладкого перца', price:70, cat:['pasta'], desc:' Это ароматный порошок ярко-красного цвета, обладающий сладковатым вкусом с горчинкой.', thumb:'https://siparis-guzelgida.com/cdn/shop/files/pul-biber-250gr.png?v=1718885901&width=1200', popular:60},
+
+  {id:'57', name:'Смесь кориандра с тмином', price:70, cat:['plov'], desc:' улучшает пищеварение, повышает аппетит, применяется при гастритах, язве желудка и двенадцатиперстной кишки. ', thumb:'https://images.prom.ua/6271525915_w600_h600_6271525915.jpg', popular:60},
+  {id:'58', name:'Помидорный порошок', price:70, cat:['plov'], desc:'Томатный порошок – порошкообразный концентрат свежих томатов, пасты.', thumb:'https://e0.edimdoma.ru/data/ingredients/0000/2173/2173-ed4_wide.jpg?1531495693', popular:60},
+  {id:'59', name:'Сушёный сельдерей', price:70, cat:['plov'], desc:'Суше́ный сельдере́й — это измельченные листья травянистого растения сельдерей', thumb:'https://lh4.googleusercontent.com/proxy/e2U3-60_pm2V1WWmQVF5dGPuOKCdcQrYKcep69Bnaty6ZE5SPpxT9_t-GRkDHje92OhB7WyV11cgoXTvQSVBfmZ8UEFKjvtM0CP2BrBI0Q1COn6SKMcQtlXNs3Fa', popular:60},
+  {id:'60', name:'Смесь перцев 4-х видов', price:70, cat:['plov'], desc:'Смесь четырех перцев – тщательно подобранная вкусо-ароматическая композиция, в составе которой белый, розовый, зеленый и черный перец горошком.', thumb:'https://fbk74.ru/thumb/2/z63JHV4251l6vU5eh-ckqg/r/d/smes_4_pertsa_molotaya_vnutri.jpg', popular:60},
+  {id:'61', name:'Семена фенхеля', price:70, cat:['plov'], desc:'Польза семян фенхеля доказана при лечении камней в почках, бронхита, коклюша. ', thumb:'https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/fro/fro02619/l/7.jpg', popular:60},
+  {id:'62', name:'Перец зелёный сушёный', price:70, cat:['plov'], desc:'В сушке оболочка зеленого перца буреет и ферментируется, что добавляет аромата продукту.', thumb:'https://lh6.googleusercontent.com/proxy/T_2gfCIJKmUQ_j58wZCNB1CXbJJlqjOKlLHspxaMESJ0_jHUyBedlx5CGOdomxGokL4WhZZiqs0-WHgQAWhU1pCttVoxo_XcI7u96KDk1JTB7Zmh', popular:60},
+  {id:'63', name:'Смесь специй для плова', price:70, cat:['plov'], desc:'Какие специи добавляют в азиатский плов? В составе пряностей обязательно должны быть куркума, барбарис, зира и соль. ', thumb:'https://vkus-traditsyi.ru/wp-content/uploads/2023/01/Smes-priprav-dlya-plova.jpg', popular:60},
+  {id:'64', name:'Сушёный эстрагон', price:70, cat:['plov'], desc:'Сушёный эстрагон, также известный как тархун, это высушенные листья многолетнего травянистого растения из рода полыни.', thumb:'https://e1.edimdoma.ru/data/ingredients/0000/5040/5040-ed4_wide.jpg?1504868757', popular:60},
+  {id:'65', name:'Сушёный майоран', price:70, cat:['plov'], desc:'В народной медицине сушеный майоран считается, восхитительным лечебным средством при болезнях пищеварительных органов.', thumb:'https://arabica66.ru/wp-content/uploads/2022/03/majoran-4.jpg', popular:60},
+  {id:'66', name:' Куркума шафрановая', price:70, cat:['plov'], desc:'Шафран идеально подходит к блюдам из риса, макарон и мяса.', thumb:'https://euro24.news/images/1000/e/8/f/e8fc62d5902ceed5d3ecda10c6f0c7be-webp.webp', popular:60},
+  {id:'67', name:'Имбирь молотый', price:70, cat:['plov'], desc:'Имбирь молотый - это натуральный порошок, полученный из сушеного корня имбиря, измельченного до состояния порошка.', thumb:'https://megaeko.ru/wp-content/uploads/2019/05/Imbir-molotyj-100-gr-Spetsii-i-Pripravy.jpg', popular:60},
+  {id:'68', name:'Перец душистый молотый', price:70, cat:['plov'], desc:'Перец душистый, молотый- это высушенные и измельчённые плоды недозрелого вечнозелёного тропического дерева Пимента.', thumb:'https://aidigo-shop.ru/upload/resize_cache/webp/iblock/90f/dy90umftaq7d7m07cmehnryzf4v15nuq.webp', popular:60},
+  {id:'69', name:'Мускатный орех молотый', price:70, cat:['plov'], desc:'Мускатный орех (лат. Semen Myristicae, Nux Moschata) — пряность, плод растения мускатник душистый (Myristica fragrans);', thumb:'https://img.sunfruits.ru/images/products/1/5546/629020074/%D0%BC%D1%83%D1%81%D0%BA%D0%B0%D1%82.jpg', popular:60},
+  {id:'70', name:'Кардамон молотый', price:70, cat:['plov'], desc:'Поскольку из молотого кардамона аромат быстро выветривается, его советуют приобретать в стручках (коробочках). ', thumb:'https://aidigo-shop.ru/upload/resize_cache/webp/iblock/b4a/b4acaf9b294b07edaaef149e17242429.webp', popular:60},
+  {id:'71', name:'Гвоздика молотая', price:70, cat:['plov'], desc:'Молотая гвоздика сравнительно быстро теряет свои потребительские качества и мало приемлема для употребления.', thumb:'https://img.sunfruits.ru/images/products/1/5122/138507266/gvozdika-lechebnye-svojstva-pri-gipertonii_8_1.jpg', popular:60},
+  {id:'72', name:'Куркума молотая', price:70, cat:['plov'], desc:'Куркума - сильный антибиотик природного происхождения. Она укрепляет иммунитет, очищает кровь, помогает восстановить здоровье при хронических заболеваниях. ', thumb:'https://spicebox.com.ua/product/main/curcuma-turmeric-2256-1.jpg', popular:60},
+  {id:'73', name:'Барбарис сушёный', price:70, cat:['plov'], desc:'Барбарис сушеный или северный лимон – это уникальный плод, имеющий кисло-сладкий терпкий вкус.', thumb:'https://issyk-kul-sad.kg/upload/thumbs/product/productimage/image/barbari_628e3d79e84d0.jpg', popular:60},
+
+  {id:'74', name:'Соус барбекю', price:70, cat:['sous'], desc:'Соус барбекю – это сладкий и острый соус, который идеально подходит для мяса на гриле.', thumb:'https://example.com/barbecue-sauce.jpg', popular:60},
+  {id:'75', name:'Соус терияки', price:70, cat:['sous'], desc:'Соус терияки – это сладкий соус на основе соевого соуса, который идеально подходит для маринования мяса.', thumb:'https://example.com/teriyaki-sauce.jpg', popular:60},
+  {id:'76', name:'Соус чили', price:70, cat:['sous'], desc:'Соус чили – это острый соус на основе перца чили, который идеально подходит для блюд азиатской кухни.', thumb:'https://example.com/chili-sauce.jpg', popular:60},
+  {id:'77', name:'Соус сладкий чили', price:70, cat:['sous'], desc:'Соус сладкий чили – это сладкий и острый соус на основе перца чили, который идеально подходит для блюд азиатской кухни.', thumb:'https://example.com/sweet-chili-sauce.jpg', popular:60},
+  {id:'78', name:'Соус унаги', price:70, cat:['sous'], desc:'Соус унаги – это сладкий соус на основе соевого соуса, который идеально подходит для гриль-рыбы.', thumb:'https://example.com/unagi-sauce.jpg', popular:60},
+  {id:'79', name:'Соус понзу', price:70, cat:['sous'], desc:'Соус понзу – это цитрусовый соус на основе соевого соуса, который идеально подходит для морепродуктов.', thumb:'https://example.com/ponzu-sauce.jpg', popular:60},
+  {id:'80', name:'Соус васаби', price:70, cat:['sous'], desc:'Соус васаби – это острый соус на основе корня васаби, который идеально подходит для суши и роллов.', thumb:'https://example.com/wasabi-sauce.jpg', popular:60},
+  {id:'81', name:'Соус соевый', price:70, cat:['sous'], desc:'Соевый соус – это соленый соус на основе соевых бобов, который идеально подходит для блюд азиатской кухни.', thumb:'https://example.com/soy-sauce.jpg', popular:60},
+
+
+  // add more items for a "huge" catalog
+];
+
+/* ============= state ============= */
+let state = {
+  filter:'all',
+  q:'',
+  sort:'popular',
+  cart: JSON.parse(localStorage.getItem('spicy_cart') || '{}'), // {id:qty}
+  reviews: JSON.parse(localStorage.getItem('spicy_reviews') || '[]'),
+  lang: localStorage.getItem('spicy_lang') || 'ru'
+};
+
+/* ========== i18n (simple) ========== */
+const I18 = {
+  ru:{
+    checkout:'Оформить заказ',
+    added:'Добавлено в корзину',
+    empty_cart:'Корзина пустая',
+    thank:'Спасибо! Ваш заказ принят (макет).'
+  },
+  kg:{
+    checkout:'Заказды толуктоо',
+    added:'Себетке кошулду',
+    empty_cart:'Себет бош',
+    thank:'Рахмат! Заказыгыз кабыл алынды (макет).'
+  }
+};
+
+/* ========== DOM refs ========== */
+const grid = document.getElementById('grid');
+const navCartCount = document.getElementById('navCartCount');
+const cartItemsWrap = document.getElementById('cartItemsWrap');
+const cartTotal = document.getElementById('cartTotal');
+const modal = document.getElementById('modal');
+const modalCard = document.getElementById('modalCard');
+const toast = document.getElementById('toast');
+
+/* ========== helpers ========== */
+function t(key){ return I18[state.lang][key] || key }
+
+/* Render grid based on CATALOG, filter, search, sort */
+function renderGrid(){
+  // apply search and filter
+  const q = (document.getElementById('globalSearch')?.value || '').toLowerCase();
+  const filtered = CATALOG.filter(item=>{
+    if(state.filter !== 'all' && !item.cat.includes(state.filter)) return false;
+    if(q && !(item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  // sort
+  const sort = document.getElementById('sortBy')?.value || state.sort;
+  if(sort === 'price-asc') filtered.sort((a,b)=>a.price-b.price);
+  else if(sort === 'price-desc') filtered.sort((a,b)=>b.price-a.price);
+  else if(sort === 'alpha') filtered.sort((a,b)=>a.name.localeCompare(b.name));
+  else filtered.sort((a,b)=>b.popular - a.popular);
+
+  // render
+  grid.innerHTML = '';
+  filtered.forEach(item=>{
+    const el = document.createElement('div'); el.className='card';
+    el.innerHTML = `
+      <div class="card-media" role="img" aria-label="${item.name}"><img src="${item.thumb}" alt="${item.name}"/></div>
+      <div class="card-body">
+        <div class="card-title">${item.name}</div>
+        <div class="card-desc">${item.desc}</div>
+        <div class="card-bottom">
+          <div>
+            <div class="price">${item.price} сом</div>
+            <div class="small" style="margin-top:4px">Категории: ${item.cat.join(', ')}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+            <div class="rating" data-id="${item.id}">${renderStars(item.id)}</div>
+            <div style="display:flex;gap:8px">
+              <button class="add" onclick='addToCartByData(${JSON.stringify(item)})'>В корзину</button>
+              <button class="btn-ghost" onclick='openProductModal("${item.id}")'>Подробнее</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(el);
+  });
+}
+
+/* render rating stars (reads from localStorage) */
+function renderStars(id){
+  const ratings = JSON.parse(localStorage.getItem('spicy_ratings') || '{}');
+  const value = ratings[id] || 0;
+  let html='';
+  for(let i=1;i<=5;i++){
+    html += `<span class="star ${i<=value? 'active':''}" data-rate="${i}" onclick='setRating("${id}",${i})'>&#9733;</span>`;
+  }
+  return html;
+}
+function setRating(id,rate){
+  const ratings = JSON.parse(localStorage.getItem('spicy_ratings') || '{}');
+  ratings[id] = rate;
+  localStorage.setItem('spicy_ratings', JSON.stringify(ratings));
+  renderGrid();
+  showToast('Спасибо за рейтинг!','success');
+}
+
+/* ========== CART ========== */
+function addToCartByData(item){
+  state.cart[item.id] = (state.cart[item.id]||0) + 1;
+  localStorage.setItem('spicy_cart', JSON.stringify(state.cart));
+  updateCartUI();
+  showToast(`${item.name} — ${t('added')}`);
+  animateToCart(item);
+}
+function updateCartUI(){
+  // count
+  const count = Object.values(state.cart).reduce((a,b)=>a+b,0);
+  navCartCount.textContent = count;
+  // items list
+  cartItemsWrap.innerHTML = '';
+  let total = 0;
+  if(count === 0){
+    cartItemsWrap.innerHTML = '<div class="small" style="padding:8px;color:var(--muted)">Корзина пуста</div>';
+  } else {
+    for(const id in state.cart){
+      const qty = state.cart[id];
+      const product = CATALOG.find(x=>x.id===id);
+      if(!product) continue;
+      total += product.price * qty;
+      const div = document.createElement('div'); div.className='cart-item';
+      div.innerHTML = `
+        <div class="cart-thumb"><img src="${product.thumb}" alt="${product.name}"></div>
+        <div class="cart-info">
+          <div style="font-weight:700">${product.name}</div>
+          <div class="small">${product.price} сом × ${qty}</div>
+          <div class="cart-meta">
+            <button class="chip" onclick='decrease("${id}")'>−</button>
+            <button class="chip" onclick='increase("${id}")'>+</button>
+            <button class="chip" onclick='removeItem("${id}")' style="background:${'transparent'}; color:var(--danger)">Удалить</button>
+          </div>
+        </div>
+      `;
+      cartItemsWrap.appendChild(div);
+    }
+  }
+  cartTotal.textContent = `${total} сом`;
+}
+function decrease(id){ if(state.cart[id]>1) state.cart[id]--; else delete state.cart[id]; localStorage.setItem('spicy_cart', JSON.stringify(state.cart)); updateCartUI(); }
+function increase(id){ state.cart[id] = (state.cart[id]||0) + 1; localStorage.setItem('spicy_cart', JSON.stringify(state.cart)); updateCartUI(); }
+function removeItem(id){ delete state.cart[id]; localStorage.setItem('spicy_cart', JSON.stringify(state.cart)); updateCartUI(); }
+function clearCart(){ state.cart = {}; localStorage.setItem('spicy_cart', JSON.stringify(state.cart)); updateCartUI(); showToast('Корзина очищена') }
+
+function checkout(){
+  if(Object.keys(state.cart).length===0){
+    alert(t('empty_cart'));
+    return;
+  }
+  // mock checkout
+  alert(t('thank'));
+  clearCart();
+}
+
+/* animate "fly to cart" effect */
+function animateToCart(item){
+  try{
+    const img = document.querySelector(`img[alt="${item.name}"]`);
+    if(!img) return;
+    const clone = img.cloneNode(true);
+    const rect = img.getBoundingClientRect();
+    clone.style.position='fixed';
+    clone.style.left=rect.left+'px';
+    clone.style.top=rect.top+'px';
+    clone.style.width=rect.width+'px';
+    clone.style.height=rect.height+'px';
+    clone.style.transition='all 700ms cubic-bezier(.2,.8,.2,1)';
+    clone.style.zIndex=9999;
+    document.body.appendChild(clone);
+    const cartBtn = document.querySelector('#openCartBtn') || document.querySelector('.cart-icon');
+    const cartRect = (cartBtn && cartBtn.getBoundingClientRect()) || {left:window.innerWidth-60, top:30};
+    requestAnimationFrame(()=> {
+      clone.style.left = cartRect.left + 'px';
+      clone.style.top = cartRect.top + 'px';
+      clone.style.width = '40px';
+      clone.style.height = '40px';
+      clone.style.opacity = '0.2';
+      clone.style.transform = 'rotate(20deg) scale(.4)';
+    });
+    setTimeout(()=> clone.remove(), 800);
+  }catch(e){ console.warn(e) }
+}
+
+/* ========== PRODUCT MODAL ========== */
+function openProductModal(id){
+  const p = CATALOG.find(x=>x.id===id);
+  console.log(p);
+  
+  if(!p) return;
+  modalCard.innerHTML = `
+    <div style="display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap">
+      <div style="flex:1; min-width:200px"><img src="${p.thumb}" style="width:100%; border-radius:8px"/></div>
+      <div style="flex:1.4">
+        <h2>${p.name}</h2>
+        <div class="small">${p.desc}</div>
+        <div style="margin-top:12px; font-weight:900; color:var(--accent-2)">${p.price} сом</div>
+        <div style="margin-top:12px; display:flex; gap:8px">
+          <button class="btn-primary" onclick='addToCartByData(${JSON.stringify(p)})'>В корзину</button>
+          <button class="btn-ghost" onclick="closeModal()">Закрыть</button>
+        </div>
+      </div>
+    </div>
+  `;
+  modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+}
+function closeModal(){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); }
+
+/* ========== Reviews ========== */
+document.getElementById('reviewForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const name = document.getElementById('reviewName').value.trim();
+  const text = document.getElementById('reviewText').value.trim();
+  if(!name || !text) return;
+  state.reviews.unshift({name, text, date: new Date().toISOString()});
+  localStorage.setItem('spicy_reviews', JSON.stringify(state.reviews));
+  document.getElementById('reviewForm').reset();
+  renderReviews();
+  showToast('Спасибо за отзыв!');
+});
+function renderReviews(){
+  const box = document.getElementById('reviewsList');
+  box.innerHTML='';
+  if(state.reviews.length===0){ box.innerHTML = '<div class="small">Пока отзывов нет — будь первым!</div>'; return; }
+  state.reviews.forEach(r=>{
+    const div = document.createElement('div'); div.style.padding='8px'; div.style.borderBottom='1px dashed rgba(255,255,255,0.03)';
+    div.innerHTML = `<div style="font-weight:700">${r.name} <span class="small" style="margin-left:8px">${new Date(r.date).toLocaleString()}</span></div><div style="margin-top:6px">${r.text}</div>`;
+    box.appendChild(div);
+  })
+}
+function loadExampleReviews(){
+  state.reviews.unshift({name:'Айлин', text:'Люблю вашу зиру — идеальна для плова!', date:new Date().toISOString()});
+  state.reviews.unshift({name:'Алымбек', text:'Куркума супер — с ней рис вообще другой', date:new Date().toISOString()});
+  localStorage.setItem('spicy_reviews', JSON.stringify(state.reviews));
+  renderReviews();
+}
+
+/* ========== TOAST ========== */
+let toastTimer = null;
+function showToast(message, type='info'){
+  toast.textContent = message;
+  toast.style.display = 'block';
+  toast.style.background = (type==='success')? 'linear-gradient(90deg,#062b11,#0e4426)' : '#0d2a20';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> toast.style.display='none', 3500);
+}
+
+/* ========== FILTERS / UI ========== */
+function setFilter(cat){
+  state.filter = cat;
+  document.querySelectorAll('.chip').forEach(c=> c.classList.toggle('active', c.dataset.cat===cat));
+  renderGrid();
+}
+document.getElementById('globalSearch').addEventListener('input', ()=>{
+  renderGrid();
+});
+
+/* ========== EXPORT / HELPERS ========== */
+function exportCatalog(){
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(CATALOG,null,2));
+  const a = document.createElement('a'); a.href=dataStr; a.download='catalog.json'; a.click();
+}
+function exportCart(){
+  const a = document.createElement('a'); a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.cart,null,2)); a.download='cart.json'; a.click();
+}
+
+/* ========== Language switcher ========== */
+document.getElementById('langBtn').addEventListener('click', ()=>{
+  state.lang = (state.lang==='ru')? 'kg' : 'ru';
+  localStorage.setItem('spicy_lang', state.lang);
+  document.getElementById('langBtn').textContent = state.lang.toUpperCase();
+  showToast('Язык: '+state.lang.toUpperCase());
+});
+
+/* ========== UI: open cart / modal / scroll ========= */
+function openCart(){ document.getElementById('cartSidebar')?.scrollIntoView({behavior:'smooth', block:'start'}); showToast('Открыта корзина') }
+document.getElementById('openCartBtn')?.addEventListener('click', openCart);
+document.getElementById('shopNow').addEventListener('click', ()=> window.location.hash='catalog');
+document.getElementById('openReviews').addEventListener('click', ()=> window.location.hash='reviewsSection');
+modal.addEventListener('click', (e)=> { if(e.target===modal) closeModal() })
+function scrollToTop(){ window.scrollTo({top:0, behavior:'smooth'}) }
+
+/* ========== small utilities ========== */
+function updateNavCartCount(){ navCartCount.textContent = Object.values(state.cart).reduce((a,b)=>a+b,0) }
+
+/* ========== INIT ========== */
+(function init(){
+  // if no reviews, add sample
+  if(!state.reviews || state.reviews.length===0){ state.reviews = [{name:'Admin', text:'Добро пожаловать в Spicy MegaStore! Оставляйте отзывы.', date:new Date().toISOString()}]; localStorage.setItem('spicy_reviews', JSON.stringify(state.reviews)); }
+  renderGrid();
+  renderReviews();
+  updateCartUI();
+  updateNavCartCount();
+  // Try to show a welcome toast
+  setTimeout(()=> showToast('Готово! Добро пожаловать большой магазин специй!!! ✨'), 500);
+})();
+</script>
+</body>
+</html>
